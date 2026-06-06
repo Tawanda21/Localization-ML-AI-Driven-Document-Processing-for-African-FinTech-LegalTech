@@ -92,6 +92,48 @@ curl -X POST http://localhost:8000/extract \
 }
 ```
 
+## Optional Streamlit Frontend (Admin Console Style)
+
+I added a lightweight Streamlit frontend that calls the existing `/extract` API and presents results in a clean monochrome management dashboard style.
+
+Use a separate frontend virtual environment so Streamlit dependencies do not override FastAPI backend pins.
+
+### Windows PowerShell
+
+```bash
+./scripts/setup_frontend_env.ps1
+./scripts/run_frontend.ps1
+```
+
+### Bash (Git Bash/WSL/macOS/Linux)
+
+```bash
+./scripts/setup_frontend_env.sh
+./scripts/run_frontend.sh
+```
+
+Then open the Streamlit URL printed in the terminal (usually `http://localhost:8501`), ensure your API is running on `http://localhost:8000`, upload a document, and click **Run extraction**.
+
+### Task Aliases (One-Command)
+
+If you use `make` (Git Bash/WSL), I added shortcuts:
+
+```bash
+make frontend-setup
+make frontend-run
+make backend-run
+make test
+```
+
+In VS Code, I also added tasks in `.vscode/tasks.json`:
+
+- **Frontend: Setup Isolated Venv**
+- **Frontend: Run Streamlit**
+- **Backend: Run API**
+- **Backend: Run Tests**
+
+Open Command Palette → **Tasks: Run Task** to run them.
+
 ## Development with Docker Compose
 
 ```bash
@@ -122,11 +164,18 @@ That spins up:
 ├── docker/
 │   ├── Dockerfile           # Multi-stage build
 │   └── docker-compose.yml
+├── frontend/
+│   └── streamlit_app.py     # Optional Streamlit operator console
 ├── scripts/
-│   └── download_models.sh   # Pulls pre-trained weights
+│   ├── download_models.sh      # Pulls pre-trained weights
+│   ├── setup_frontend_env.sh   # Creates isolated Streamlit venv (bash)
+│   ├── run_frontend.sh         # Runs Streamlit via isolated venv (bash)
+│   ├── setup_frontend_env.ps1  # Creates isolated Streamlit venv (PowerShell)
+│   └── run_frontend.ps1        # Runs Streamlit via isolated venv (PowerShell)
 ├── tests/                   # I believe in testing
 ├── README.md
-└── requirements.txt
+├── requirements.txt
+└── requirements-frontend.txt
 ```
 
 ## Adding a New Document Type

@@ -1,0 +1,4 @@
+transformers>=4.30.0
+torch  # Optional: install on machines with GPUs or sufficient disk
+accelerate
+datasets
