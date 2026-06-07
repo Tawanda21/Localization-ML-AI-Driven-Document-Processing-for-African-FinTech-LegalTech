@@ -10,7 +10,9 @@ st.set_page_config(
     page_title="Localization ML Console",
     page_icon="ID",
     layout="wide",
+    initial_sidebar_state="collapsed",
 )
+
 
 
 DOC_TYPES = [
@@ -45,17 +47,17 @@ def _inject_styles() -> None:
             }
 
             .block-container {
-                padding-top: 1.2rem;
-                padding-bottom: 2rem;
-                max-width: 1280px;
+                padding-top: 2.4rem;
+                padding-bottom: 1.2rem;
+                max-width: 1100px;
             }
 
             .shell {
                 background: var(--panel);
                 border: 1px solid var(--line);
-                border-radius: 22px;
-                padding: 1rem 1.2rem;
-                box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
+                border-radius: 12px;
+                padding: 0.6rem 0.9rem;
+                box-shadow: 0 6px 18px rgba(0, 0, 0, 0.045);
             }
 
             .topbar {
@@ -91,6 +93,33 @@ def _inject_styles() -> None:
                 flex-wrap: wrap;
             }
 
+            /* Reference-style top nav: dark bar with small rounded chips */
+            .topbar {
+                background: #0f1720;
+                color: #e6eef6;
+                padding: 0.6rem 0.9rem;
+                border-radius: 14px;
+                align-items: center;
+                gap: 0.75rem;
+            }
+
+            .brand { color: #f8fafc; font-weight: 700; }
+
+            .pills .pill {
+                background: rgba(255,255,255,0.06);
+                color: #e6eef6;
+                border: none;
+                padding: 0.25rem 0.6rem;
+                font-size: 0.78rem;
+                border-radius: 999px;
+            }
+
+            .pills .pill.active {
+                background: #e6eef6;
+                color: #0f1720;
+                font-weight: 600;
+            }
+
             .pill {
                 border: 1px solid var(--line);
                 border-radius: 999px;
@@ -108,10 +137,33 @@ def _inject_styles() -> None:
 
             .card {
                 border: 1px solid var(--line);
-                border-radius: 16px;
-                padding: 0.8rem 0.95rem;
+                border-radius: 12px;
+                padding: 0.6rem 0.8rem;
                 background: #ffffff;
-                margin-bottom: 0.9rem;
+                margin-bottom: 0.6rem;
+            }
+
+            /* Table / list visual to match reference */
+            .stDataFrame table {
+                border-collapse: separate !important;
+                border-spacing: 0 10px !important;
+            }
+
+            .stDataFrame td, .stDataFrame th {
+                background: transparent !important;
+                padding: 0.6rem 0.8rem !important;
+            }
+
+            .stDataFrame tbody tr {
+                background: #fff !important;
+                border: 1px solid var(--line) !important;
+                border-radius: 10px !important;
+                box-shadow: 0 6px 14px rgba(15,23,32,0.04) !important;
+            }
+
+            /* Search / filter style on right */
+            .searchbar {
+                display: flex; gap: 0.5rem; align-items: center; justify-content: flex-end;
             }
 
             .kpi-label {
@@ -128,9 +180,9 @@ def _inject_styles() -> None:
             }
 
             .section-title {
-                font-size: 1.5rem;
-                font-weight: 720;
-                margin-bottom: 0.15rem;
+                font-size: 1.35rem;
+                font-weight: 700;
+                margin-bottom: 0.1rem;
                 color: var(--ink);
             }
 
@@ -153,6 +205,40 @@ def _inject_styles() -> None:
                 font-size: 0.82rem;
                 color: var(--muted);
                 margin-bottom: 1rem;
+            }
+            
+            /* Inputs and controls -- make them match the card palette */
+            .stTextInput>div>div>input,
+            .stTextArea>div>div>textarea,
+            .stSelectbox>div>div,
+            .stFileUploader>div {
+                background: #ffffff !important;
+                border-radius: 8px !important;
+                border: 1px solid var(--line) !important;
+                color: var(--ink) !important;
+                padding: 0.5rem 0.6rem !important;
+            }
+
+            /* Muted primary button */
+            .stButton>button {
+                background: #ff6b6b !important;
+                color: #fff !important;
+                border: none !important;
+                border-radius: 10px !important;
+                padding: 0.6rem 1rem !important;
+                box-shadow: none !important;
+            }
+
+            .extraction-panel {
+                background: rgba(255,255,255,0.85);
+                border: 1px solid var(--line);
+                border-radius: 10px;
+                padding: 0.8rem;
+            }
+
+            /* Responsive: stack columns earlier */
+            @media (max-width: 1000px) {
+                .block-container { padding-left: 1rem; padding-right: 1rem; }
             }
         </style>
         """,
@@ -245,6 +331,7 @@ def _append_history(result: Dict[str, Any], document_type: str, file_name: str) 
 
 
 def _render_header(active_page: str) -> None:
+    # Active pill highlights based on active_page
     doc_ops_class = "pill active" if active_page == "console" else "pill"
     review_class = "pill active" if active_page == "review" else "pill"
     st.markdown(
@@ -254,8 +341,8 @@ def _render_header(active_page: str) -> None:
                 <div class="brand"><span class="dot"></span> Localization ML</div>
                 <div class="pills">
                     <span class="pill">Management</span>
-                    <span class="{doc_ops_class}">Document Ops</span>
-                    <span class="{review_class}">Entity Review</span>
+                    <a class="{doc_ops_class}" href="?page=document_ops">Document Ops</a>
+                    <a class="{review_class}" href="?page=entity_review">Entity Review</a>
                     <span class="pill">Audit Trail</span>
                 </div>
             </div>
@@ -302,16 +389,23 @@ def _render_extraction_console() -> None:
 
     with left:
         st.markdown("### Intake")
+        st.markdown("<div style='color:#0a0a0a;font-weight:600;margin-bottom:0.25rem'>API base URL</div>", unsafe_allow_html=True)
         api_url = st.text_input(
-            "API base URL",
+            "",
             value=os.getenv("LOCALIZATION_API_BASE_URL", "http://localhost:8000"),
             help="The Streamlit UI calls POST /extract on this API base URL.",
+            key="api_url",
         )
-        document_type = st.selectbox("Document type", DOC_TYPES, index=0)
+
+        st.markdown("<div style='color:#0a0a0a;font-weight:600;margin-bottom:0.25rem'>Document type</div>", unsafe_allow_html=True)
+        document_type = st.selectbox("", DOC_TYPES, index=0, key="document_type_select")
+
+        st.markdown("<div style='color:#0a0a0a;font-weight:600;margin-bottom:0.25rem'>Upload image or PDF</div>", unsafe_allow_html=True)
         uploaded = st.file_uploader(
-            "Upload image or PDF",
+            "",
             type=["png", "jpg", "jpeg", "pdf", "tif", "tiff", "bmp"],
             accept_multiple_files=False,
+            key="file_uploader",
         )
 
         submit = st.button("Run extraction", type="primary", use_container_width=True)
@@ -347,6 +441,7 @@ def _render_extraction_console() -> None:
             st.dataframe(st.session_state.history, use_container_width=True, hide_index=True)
 
     with right:
+        st.markdown("<div class='extraction-panel'>", unsafe_allow_html=True)
         st.markdown("### Extraction output")
         if not st.session_state.last_result:
             st.info("Run an extraction to populate entities, layout, and raw response.")
@@ -382,6 +477,7 @@ def _render_extraction_console() -> None:
             with tab_raw:
                 st.markdown("#### Full API response")
                 st.json(result)
+        st.markdown("</div>", unsafe_allow_html=True)
 
 
 def _render_review_page() -> None:
@@ -480,18 +576,29 @@ def _render_review_page() -> None:
 def main() -> None:
     _inject_styles()
     _init_state()
+    # Use session state for active page (no sidebar or URL query reliance)
+    if "active_page" not in st.session_state:
+        st.session_state.active_page = "Document Ops"
 
-    page = st.sidebar.radio(
-        "Workspace",
-        options=["Document Ops", "Entity Review"],
-        index=0,
-    )
+    header_mode = "console" if st.session_state.active_page == "Document Ops" else "review"
+    _render_header(header_mode)
 
-    if page == "Document Ops":
-        _render_header("console")
+    # Render clickable pills beneath header as Streamlit buttons
+    # Layout columns approximate the visual position of the pills in the header
+    spacer, pill_a, pill_b, _ = st.columns([0.55, 0.12, 0.12, 0.21])
+    with pill_a:
+        if st.button("Document Ops", key="pill_doc_ops", use_container_width=True):
+            st.session_state.active_page = "Document Ops"
+            st.experimental_rerun()
+    with pill_b:
+        if st.button("Entity Review", key="pill_entity_review", use_container_width=True):
+            st.session_state.active_page = "Entity Review"
+            st.experimental_rerun()
+
+    # Render the chosen page
+    if st.session_state.active_page == "Document Ops":
         _render_extraction_console()
     else:
-        _render_header("review")
         _render_review_page()
 
 
